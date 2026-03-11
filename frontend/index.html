@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<title>Currency Converter</title>
+
+<style>
+
+body{
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg,#1f4037,#99f2c8);
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    margin:0;
+}
+
+.container{
+    background:white;
+    padding:40px;
+    border-radius:16px;
+    width:380px;
+    box-shadow:0 15px 40px rgba(0,0,0,0.25);
+}
+
+h2{
+    text-align:center;
+    margin-bottom:25px;
+    color:#333;
+}
+
+label{
+    font-size:14px;
+    font-weight:600;
+    color:#555;
+}
+
+input, select{
+    width:100%;
+    padding:12px;
+    margin-top:6px;
+    margin-bottom:15px;
+    border-radius:8px;
+    border:1px solid #ccc;
+    font-size:15px;
+}
+
+input:focus, select:focus{
+    outline:none;
+    border-color:#1f8f6a;
+}
+
+.row{
+    display:flex;
+    gap:10px;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    background:#1f8f6a;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#166b50;
+}
+
+.swap{
+    margin-bottom:15px;
+    background:#eee;
+    color:#333;
+}
+
+.swap:hover{
+    background:#ddd;
+}
+
+#result{
+    margin-top:20px;
+    text-align:center;
+    font-size:18px;
+    font-weight:bold;
+    color:#1f8f6a;
+}
+
+.footer{
+    text-align:center;
+    margin-top:15px;
+    font-size:12px;
+    color:#888;
+}
+
+</style>
+</head>
+
+
+<body>
+
+<div class="container">
+
+<h2>💱 Currency Converter</h2>
+
+<label>Amount</label>
+<input type="number" id="amount" placeholder="Enter amount">
+
+<div class="row">
+
+<div style="flex:1">
+<label>From</label>
+<select id="from">
+<option value="USD">USD - US Dollar</option>
+<option value="UGX">UGX - Ugandan Shilling</option>
+<option value="EUR">EUR - Euro</option>
+<option value="GBP">GBP - British Pound</option>
+<option value="KES">KES - Kenyan Shilling</option>
+<option value="TZS">TZS - Tanzanian Shilling</option>
+<option value="JPY">JPY - Japanese Yen</option>
+<option value="CAD">CAD - Canadian Dollar</option>
+<option value="AUD">AUD - Australian Dollar</option>
+</select>
+</div>
+
+<div style="flex:1">
+<label>To</label>
+<select id="to">
+<option value="UGX">UGX - Ugandan Shilling</option>
+<option value="USD">USD - US Dollar</option>
+<option value="EUR">EUR - Euro</option>
+<option value="GBP">GBP - British Pound</option>
+<option value="KES">KES - Kenyan Shilling</option>
+<option value="TZS">TZS - Tanzanian Shilling</option>
+<option value="JPY">JPY - Japanese Yen</option>
+<option value="CAD">CAD - Canadian Dollar</option>
+<option value="AUD">AUD - Australian Dollar</option>
+</select>
+</div>
+
+</div>
+
+<button class="swap" onclick="swapCurrencies()">🔄 Swap Currencies</button>
+
+<button onclick="convertCurrency()">Convert Currency</button>
+
+<h3 id="result"></h3>
+
+<div class="footer">
+Live exchange rates powered by ER API
+</div>
+
+</div>
+
+<script>
+
+function swapCurrencies(){
+
+    let from = document.getElementById("from");
+    let to = document.getElementById("to");
+
+    let temp = from.value;
+    from.value = to.value;
+    to.value = temp;
+
+}
+
+function convertCurrency(){
+
+    let amount = document.getElementById("amount").value;
+    let from = document.getElementById("from").value;
+    let to = document.getElementById("to").value;
+
+    if(amount === ""){
+        document.getElementById("result").innerText = "Please enter an amount";
+        return;
+    }
+
+    // For local testing, use the local backend URL:
+    const BACKEND_URL = "http://127.0.0.1:5000";
+    
+    // When you deploy to Render, comment out the line above and uncomment the line below, replacing the URL:
+    // const BACKEND_URL = "https://your-backend-app-name.onrender.com";
+
+    let url = BACKEND_URL + "/convert?from=" + from + "&to=" + to + "&amount=" + amount;
+
+    fetch(url)
+    .then(response => response.json())
+    .then(data => {
+
+        if(data.error){
+            document.getElementById("result").innerText = data.error;
+        }else{
+            document.getElementById("result").innerText =
+            data.amount + " " + data.from + " = " + data.converted + " " + data.to;
+        }
+
+    })
+    .catch(error => {
+        document.getElementById("result").innerText = "Error retrieving exchange rate";
+        console.error(error);
+    });
+
+}
+
+</script>
+
+</body>
+</html>
